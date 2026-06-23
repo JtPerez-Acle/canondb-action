@@ -1,0 +1,31 @@
+name: "canondb check"
+description: "Fail CI when an API or MCP tool your agent depends on has a breaking schema change."
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  sources:
+    description: "Comma-separated canondb source ids to check, e.g. 'api:stripe, mcp-tools:deepwiki'."
+    required: true
+  fail-on:
+    description: "Minimum severity that fails the build: breaking_strict | breaking_agent | safe."
+    required: false
+    default: "breaking_strict"
+  since:
+    description: "ISO-8601 instant; only count changes detected after this (recommended: your last green run)."
+    required: false
+    default: ""
+  base-url:
+    description: "canondb base URL."
+    required: false
+    default: "https://canondb.dev"
+runs:
+  using: "composite"
+  steps:
+    - shell: bash
+      run: node "${{ github.action_path }}/check.mjs"
+      env:
+        INPUT_SOURCES: ${{ inputs.sources }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_SINCE: ${{ inputs.since }}
+        INPUT_BASE_URL: ${{ inputs.base-url }}
